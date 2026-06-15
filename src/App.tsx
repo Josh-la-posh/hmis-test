@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 type View = 'collection' | 'acknowledgement' | 'preparation' | 'verification' | 'sheet';
 type PromptKind = 'afterAck' | 'afterPrep' | null;
+type SmearStain = 'Gram' | 'Giemsa' | 'Zeihl-Neelsen' | 'Others';
 
 type NavItem = {
   label: string;
@@ -29,6 +30,7 @@ type ResultState = {
   parasitemiaLevel: string;
   protein: string;
   microscopy: string;
+  smearStain: SmearStain;
   casts: string;
   crystals: string;
   serology: string;
@@ -38,54 +40,39 @@ type ResultState = {
 };
 
 const growthOptions = ['Significant', 'Heavy', 'Moderate', 'Scanty'];
-const incubationOptions = ['Overnight', '24hrs', '48hrs', '72hrs', '7 days'];
+const incubationOptions = ['Overnight', '24hrs', '48hrs', '72hrs'];
 const appearanceOptions = [
-  'PALE YELLOW AND CLEAR',
-  'PALE YELLOW AND CLOUDY',
-  'AMBER AND CLEAR',
-  'AMBER AND CLOUDY',
-  'YELLOW AND CLEAR',
-  'YELLOW AND CLOUDY',
-  'BLOODY',
-  'COLOURLESS AND CLEAR',
-  'COLOURLESS AND CLOUDY',
-  'DARK AMBER',
+  'Pale Yellow & Clear',
+  'Pale Yellow & Cloudy',
+  'Amber & Clear',
+  'Amber & Clear',
+  'Yellow & Clear',
 ];
-const castOptions = [
-  'HYALINE CASTS',
-  'GRANULAR CASTS',
-  'CELLULAR CASTS',
-  'WAXY CASTS',
-  'FATTY CASTS',
-];
-const crystalOptions = [
-  'CALCIUM OXALATE',
-  'URIC ACID',
-  'AMORPHOUS PHOSPHATE',
-  'TRIPLE PHOSPHATE',
-];
+const castOptions = ['Hyaline Cast', 'Granula Cast', 'Cellular Cast'];
+const crystalOptions = ['Calcium Oxalate', 'Uric Acid', 'Amorphous phosphate'];
 
 const initialResult: ResultState = {
   labName: 'Urine Culture',
   organism: 'Staphylococcus spp',
   growth: 'Heavy',
   incubation: '24hrs',
-  temperature: '37.0 °C',
+  temperature: '',
   duration: '',
   atmosphere: '',
   plate: '',
   lineOrganism: '',
   labNote: '',
-  appearance: 'PALE YELLOW AND CLEAR',
+  appearance: 'Pale Yellow & Clear',
   colour: '',
   volumeSize: '',
   consistency: '',
   plateletCount: '',
   parasitemiaLevel: '',
   protein: '',
-  microscopy: 'N/A',
-  casts: 'HYALINE CASTS',
-  crystals: 'CALCIUM OXALATE',
+  microscopy: 'SMEAR',
+  smearStain: 'Giemsa',
+  casts: 'Hyaline Cast',
+  crystals: 'Calcium Oxalate',
   serology: 'Widal agglutination: Negative',
   bacteriology: 'No pus cells seen on microscopy',
   verifiedBy: 'Kennedy Anyanwu',
@@ -326,6 +313,8 @@ function viewTitle(view: View) {
 }
 
 function Topbar({ view }: { view: View }) {
+  const isPreparation = view === 'preparation';
+
   return (
     <header className="topbar">
       <h1>{viewTitle(view)}</h1>
@@ -338,12 +327,17 @@ function Topbar({ view }: { view: View }) {
           <span className="avatar-small">
             <Icon name="person" />
           </span>
-          <span>Kennedy Anyanwu</span>
+          <span>{isPreparation ? 'Uchechi Uchechi' : 'Kennedy Anyanwu'}</span>
           <span>v</span>
         </button>
         <button className="language" type="button">
           <span className="flag">EN</span>
         </button>
+        {isPreparation && (
+          <button className="department" type="button">
+            MICROBIOLOGY & PARASITOLOGY
+          </button>
+        )}
       </div>
     </header>
   );
@@ -647,13 +641,17 @@ function LineInput({
   onChange,
   required = false,
   select = false,
+  options,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   required?: boolean;
   select?: boolean;
+  options?: string[];
 }) {
+  const selectOptions = options ?? ['Staphylococcus spp', 'Escherichia coli', 'Klebsiella spp'];
+
   return (
     <label className="line-field">
       <span>
@@ -663,14 +661,252 @@ function LineInput({
       {select ? (
         <select value={value} onChange={event => onChange(event.target.value)}>
           <option value="" />
-          <option>Staphylococcus spp</option>
-          <option>Escherichia coli</option>
-          <option>Klebsiella spp</option>
+          {selectOptions.map((option, optionIndex) => (
+            <option key={`${option}-${optionIndex}`}>{option}</option>
+          ))}
         </select>
       ) : (
         <input value={value} onChange={event => onChange(event.target.value)} />
       )}
     </label>
+  );
+}
+
+function DetailInput({
+  label,
+  onChange,
+  options,
+  select = false,
+  value,
+}: {
+  label: string;
+  onChange?: (value: string) => void;
+  options?: string[];
+  select?: boolean;
+  value?: string;
+}) {
+  return (
+    <label className="detail-field">
+      <span>{label}</span>
+      {select || options ? (
+        <select value={value} onChange={event => onChange?.(event.target.value)}>
+          <option value="" />
+          {options?.map((option, optionIndex) => (
+            <option key={`${option}-${optionIndex}`}>{option}</option>
+          ))}
+        </select>
+      ) : (
+        <input value={value} onChange={event => onChange?.(event.target.value)} />
+      )}
+    </label>
+  );
+}
+
+function MicroscopyCountBar({
+  left,
+  right,
+}: {
+  left: string;
+  right: string;
+}) {
+  return (
+    <div className="microscopy-count-bar">
+      <label>
+        <input defaultChecked name={`microscopy-detail-${left}-${right}`} type="radio" />
+        {left}
+      </label>
+      <label>
+        <input name={`microscopy-detail-${left}-${right}`} type="radio" />
+        {right}
+      </label>
+    </div>
+  );
+}
+
+function WetMountDetails() {
+  return (
+    <div className="microscopy-detail-panel">
+      <MicroscopyCountBar left="Stained" right="Unstained" />
+      <div className="microscopy-detail-grid wetmount-grid">
+        <DetailInput label="Morphology:" />
+        <DetailInput label="Reaction :" select />
+        <DetailInput label="Parasite:" />
+        <DetailInput label="Stage:" />
+        <DetailInput label="Quantification/Count:" />
+        <DetailInput label="WBC:" />
+        <DetailInput label="RBC:" />
+        <DetailInput label="Cast:" options={castOptions} />
+        <DetailInput label="WHIFF:" select />
+        <DetailInput label="Epithelials:" />
+        <DetailInput label="Fungi:" />
+        <DetailInput label="Bacteria:" />
+        <DetailInput label="Pus Cell:" />
+        <DetailInput label="Crystal:" options={crystalOptions} />
+        <DetailInput label="Yeast:" />
+        <DetailInput label="Trichomonas Vaginalis:" />
+        <DetailInput label="Others:" />
+        <DetailInput label="Micro Filaria:" />
+        <DetailInput label="Skin snip:" />
+        <DetailInput label="Others:" />
+      </div>
+    </div>
+  );
+}
+
+function SfaDetails() {
+  return (
+    <div className="microscopy-detail-panel">
+      <MicroscopyCountBar left="Machine Count" right="Manual Count" />
+      <div className="microscopy-detail-grid sfa-grid">
+        <DetailInput label="Morphology:" />
+        <DetailInput label="Reaction :" select />
+        <DetailInput label="Abstinence:" />
+        <DetailInput label="Col. To Test:" />
+        <DetailInput label="Volume:" />
+        <DetailInput label="Liquefaction:" />
+        <DetailInput label="Viscosity:" />
+        <DetailInput label="PH:" />
+        <DetailInput label="WBC:" />
+        <DetailInput label="RBC:" />
+        <DetailInput label="Immature Cells:" />
+        <DetailInput label="AntiSperm AB:" />
+        <DetailInput label="Vitality:" />
+        <DetailInput label="Odour:" />
+        <DetailInput label="Appearance:" options={appearanceOptions} />
+        <DetailInput label="WBC Cone:" />
+        <DetailInput label="Agglutination:" />
+        <DetailInput label="Aggregation:" />
+        <DetailInput label="Acrosome T:" />
+        <DetailInput label="Time of Production:" />
+        <DetailInput label="Time Received:" />
+        <DetailInput label="Time of Examination:" />
+        <DetailInput label="Mode of production:" />
+      </div>
+    </div>
+  );
+}
+
+function UrinalysisDetails() {
+  return (
+    <div className="microscopy-detail-panel">
+      <div className="microscopy-detail-grid urinalysis-grid">
+        <DetailInput label="Morphology:" />
+        <DetailInput label="Reaction :" select />
+        <DetailInput label="WBC:" />
+        <DetailInput label="RBC:" />
+        <DetailInput label="Cast:" options={castOptions} />
+        <DetailInput label="Epithelials:" />
+        <DetailInput label="PH:" />
+        <DetailInput label="Appearance:" options={appearanceOptions} />
+        <DetailInput label="Ketone:" />
+        <DetailInput label="Urobilinogen:" />
+        <DetailInput label="Nitrite:" />
+        <DetailInput label="Trichomonas Vaginalis:" />
+        <DetailInput label="Blood:" />
+        <DetailInput label="Glucose:" />
+        <DetailInput label="Specific Gravity:" />
+        <DetailInput label="Crystal:" options={crystalOptions} />
+        <DetailInput label="Bilirubin:" />
+        <DetailInput label="Ascorbic Acid:" />
+        <DetailInput label="Bacteria:" />
+        <DetailInput label="Protein:" />
+        <DetailInput label="Yeast:" />
+        <DetailInput label="Leucocyte:" />
+        <DetailInput label="Other:" />
+      </div>
+    </div>
+  );
+}
+
+function MicroscopyDetails({
+  result,
+  onChange,
+}: {
+  result: ResultState;
+  onChange: (next: Partial<ResultState>) => void;
+}) {
+  if (result.microscopy === 'WET MOUNT') {
+    return <WetMountDetails />;
+  }
+
+  if (result.microscopy === 'SMEAR') {
+    return (
+      <SmearDetails
+        cast={result.casts}
+        onCastChange={casts => onChange({ casts })}
+        stain={result.smearStain}
+        onStainChange={smearStain => onChange({ smearStain })}
+      />
+    );
+  }
+
+  if (result.microscopy === 'SFA') {
+    return <SfaDetails />;
+  }
+
+  if (result.microscopy === 'URINALYSIS') {
+    return <UrinalysisDetails />;
+  }
+
+  return null;
+}
+
+function SmearStainBar({
+  value,
+  onChange,
+}: {
+  value: SmearStain;
+  onChange: (value: SmearStain) => void;
+}) {
+  const options: SmearStain[] = ['Gram', 'Giemsa', 'Zeihl-Neelsen', 'Others'];
+
+  return (
+    <div className="smear-stain-bar">
+      {options.map(option => (
+        <label key={option}>
+          <input
+            checked={value === option}
+            name="smear-stain"
+            onChange={() => onChange(option)}
+            type="radio"
+          />
+          {option}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function SmearDetails({
+  cast,
+  onCastChange,
+  stain,
+  onStainChange,
+}: {
+  cast: string;
+  onCastChange: (value: string) => void;
+  stain: SmearStain;
+  onStainChange: (value: SmearStain) => void;
+}) {
+  return (
+    <section className="smear-panel" aria-label="Smear microscopy details">
+      <SmearStainBar value={stain} onChange={onStainChange} />
+      <div className="smear-detail-grid">
+        <DetailInput label="Morphology:" />
+        <DetailInput label="Reaction :" select />
+        <DetailInput label="Parasite:" />
+        <DetailInput label="Stage:" />
+        <DetailInput label="Quantification/Count:" />
+        <DetailInput label="WBC:" />
+        <DetailInput label="RBC:" />
+        <DetailInput label="Cast:" options={castOptions} value={cast} onChange={onCastChange} />
+        <DetailInput label="WHIFF:" select />
+        <DetailInput label="Epithelials:" />
+        <DetailInput label="Fungi:" />
+        <DetailInput label="Bacteria:" />
+        <DetailInput label="Pus Cell:" />
+      </div>
+    </section>
   );
 }
 
@@ -693,7 +929,13 @@ function ResultPreparationView({
         <fieldset className="legacy-fieldset macroscopy-fieldset">
           <legend>MACROSCOPY</legend>
           <div className="legacy-grid two-col">
-            <LineInput label="Appearance:" value={result.appearance} onChange={appearance => onChange({ appearance })} />
+            <LineInput
+              label="Appearance:"
+              select
+              options={appearanceOptions}
+              value={result.appearance}
+              onChange={appearance => onChange({ appearance })}
+            />
             <LineInput label="Colour:" value={result.colour} onChange={colour => onChange({ colour })} />
             <LineInput label="Volumn/Size:" value={result.volumeSize} onChange={volumeSize => onChange({ volumeSize })} />
             <LineInput label="Consistency:" value={result.consistency} onChange={consistency => onChange({ consistency })} />
@@ -722,6 +964,7 @@ function ResultPreparationView({
               </label>
             ))}
           </div>
+          <MicroscopyDetails result={result} onChange={onChange} />
         </fieldset>
 
         <fieldset className="legacy-fieldset culture-fieldset">
@@ -731,8 +974,20 @@ function ResultPreparationView({
             <LineInput label="Duration:" value={result.duration} onChange={duration => onChange({ duration })} />
             <LineInput label="Atmosphere:" value={result.atmosphere} onChange={atmosphere => onChange({ atmosphere })} />
             <LineInput label="Plate:" value={result.plate} onChange={plate => onChange({ plate })} />
-            <LineInput label="Incubation:" value={result.incubation} onChange={incubation => onChange({ incubation })} />
-            <LineInput label="Level of growth:" value={result.growth} onChange={growth => onChange({ growth })} />
+            <LineInput
+              label="Incubation:"
+              select
+              options={incubationOptions}
+              value={result.incubation}
+              onChange={incubation => onChange({ incubation })}
+            />
+            <LineInput
+              label="Level of growth:"
+              select
+              options={growthOptions}
+              value={result.growth}
+              onChange={growth => onChange({ growth })}
+            />
             <LineInput
               label="Line Organism:"
               required
@@ -902,7 +1157,7 @@ function formatResult(result: ResultState) {
 }
 
 export default function App() {
-  const [view, setView] = useState<View>('acknowledgement');
+  const [view, setView] = useState<View>('collection');
   const [prompt, setPrompt] = useState<PromptKind>(null);
   const [savedNotice, setSavedNotice] = useState('');
   const [result, setResult] = useState<ResultState>(initialResult);

@@ -196,7 +196,8 @@ button {
 
 .notification,
 .user-menu,
-.language {
+.language,
+.department {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -217,6 +218,12 @@ button {
 
 .language {
   padding: 0 18px;
+}
+
+.department {
+  padding: 0 18px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .avatar-small {
@@ -291,7 +298,7 @@ button {
 }
 
 .prep-scroll-area {
-  padding: 9px 7px 10px;
+  padding: 4px 7px 10px;
 }
 
 .search-panel {
@@ -810,8 +817,138 @@ button {
   height: 19px;
 }
 
+.microscopy-detail-panel {
+  margin-top: 10px;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  padding: 20px 12px 28px;
+}
+
+.smear-panel {
+  margin-top: 10px;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  background: #fff;
+  padding: 4px 12px 28px;
+}
+
+.smear-stain-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  min-height: 38px;
+  margin: 0 0 25px;
+  border: 1px solid #e3c79c;
+  border-radius: 4px;
+  background: #ffe7c2;
+}
+
+.smear-stain-bar label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+
+.smear-stain-bar input {
+  width: 19px;
+  height: 19px;
+  accent-color: #16a8ef;
+}
+
+.smear-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: 30px;
+  row-gap: 26px;
+  align-items: end;
+  padding: 0 0 0 2px;
+}
+
+.smear-detail-grid .detail-field {
+  grid-template-columns: 105px 1fr;
+}
+
+.microscopy-count-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-height: 37px;
+  margin-bottom: 25px;
+  border: 1px solid #e3c79c;
+  border-radius: 4px;
+  background: #ffe7c2;
+}
+
+.microscopy-count-bar label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+
+.microscopy-count-bar input {
+  width: 19px;
+  height: 19px;
+  accent-color: #16a8ef;
+}
+
+.microscopy-detail-grid {
+  display: grid;
+  column-gap: 42px;
+  row-gap: 26px;
+  align-items: end;
+}
+
+.wetmount-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: 28px;
+}
+
+.sfa-grid,
+.urinalysis-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.sfa-grid .detail-field:nth-child(-n + 2),
+.urinalysis-grid .detail-field:nth-child(-n + 2) {
+  grid-column: span 1;
+}
+
+.detail-field {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: end;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.detail-field span {
+  text-align: right;
+}
+
+.detail-field input,
+.detail-field select {
+  min-width: 0;
+  width: 100%;
+  height: 26px;
+  border: 0;
+  border-bottom: 1px solid #dddddd;
+  border-radius: 0;
+  background: #fff;
+  outline: none;
+  padding: 0 6px;
+}
+
+.wetmount-grid .detail-field {
+  grid-template-columns: 105px 1fr;
+}
+
 .culture-fieldset {
-  margin-top: 18px;
+  margin-top: 17px;
   padding-bottom: 0;
 }
 
@@ -1216,7 +1353,13 @@ button {
   .prep-request-strip,
   .two-col,
   .three-col,
-  .microscopy-options {
+  .microscopy-options,
+  .microscopy-count-bar,
+  .smear-stain-bar,
+  .smear-detail-grid,
+  .wetmount-grid,
+  .sfa-grid,
+  .urinalysis-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1277,13 +1420,17 @@ button {
   }
 
   .line-field,
-  .lab-note-line {
+  .lab-note-line,
+  .detail-field,
+  .smear-detail-grid .detail-field,
+  .wetmount-grid .detail-field {
     grid-template-columns: 1fr;
     margin-left: 0;
   }
 
   .line-field span,
-  .lab-note-line span {
+  .lab-note-line span,
+  .detail-field span {
     text-align: left;
   }
 }
