@@ -256,6 +256,44 @@ button {
   accent-color: #16a8ef;
 }
 
+.prep-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 43px;
+  padding: 0 78px 0 14px;
+  border-bottom: 1px solid #cfcfcf;
+  background: #e7e7e7;
+}
+
+.prep-mode-options {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.prep-mode-bar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.prep-mode-bar input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  accent-color: #16a8ef;
+}
+
+.show-filter input {
+  width: 19px;
+  height: 19px;
+}
+
+.prep-scroll-area {
+  padding: 9px 7px 10px;
+}
+
 .search-panel {
   display: flex;
   align-items: center;
@@ -379,6 +417,18 @@ button {
   padding: 13px;
 }
 
+.prep-patient-panel {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  min-height: 160px;
+  margin: 0;
+  border: 1px solid #c9c9c9;
+  border-radius: 6px 6px 0 0;
+  background: #fff;
+  padding: 10px 13px 12px;
+}
+
 .patient-avatar {
   display: grid;
   place-items: end center;
@@ -393,6 +443,40 @@ button {
   width: 132px;
   height: 132px;
   background: #828c96;
+}
+
+.prep-avatar {
+  width: 135px;
+  height: 135px;
+  border-radius: 38px;
+}
+
+.prep-avatar .icon-person {
+  width: 120px;
+  height: 120px;
+}
+
+.prep-patient-details {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.prep-patient-title {
+  display: grid;
+  grid-template-columns: 1fr minmax(190px, 0.42fr);
+  align-items: start;
+}
+
+.prep-patient-title h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.prep-patient-title strong {
+  padding-top: 3px;
+  font-size: 14px;
 }
 
 .patient-details h2 {
@@ -420,6 +504,30 @@ button {
 
 .patient-field strong {
   font-size: 14px;
+}
+
+.prep-request-strip {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  align-items: start;
+  min-height: 84px;
+  border: 1px solid #c9c9c9;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: #fff;
+  padding: 13px 80px 0;
+}
+
+.prep-request-strip div {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.prep-request-strip span {
+  line-height: 1.45;
 }
 
 .request-panel {
@@ -592,6 +700,141 @@ button {
   padding: 0 10px;
   font-size: 14px;
   font-weight: 500;
+}
+
+.prep-submit-row {
+  padding: 8px 0 2px;
+}
+
+.prep-submit-row button {
+  min-width: 80px;
+  height: 34px;
+  color: #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.legacy-fieldset {
+  margin: 12px 0 0;
+  border: 1px solid #c9c9c9;
+  border-radius: 6px;
+  background: #fff;
+  padding: 18px 11px 22px;
+}
+
+.legacy-fieldset legend {
+  padding: 0 2px;
+  font-size: 15px;
+}
+
+.legacy-grid {
+  display: grid;
+  column-gap: 80px;
+  row-gap: 28px;
+}
+
+.two-col {
+  grid-template-columns: 1fr 1fr;
+  padding: 1px 58px 10px 70px;
+}
+
+.three-col {
+  grid-template-columns: repeat(3, 1fr);
+  padding: 9px 3px 18px 50px;
+  column-gap: 60px;
+}
+
+.line-field,
+.lab-note-line {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: end;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.line-field span,
+.lab-note-line span {
+  text-align: right;
+}
+
+.line-field em {
+  color: #e50000;
+  font-style: normal;
+}
+
+.line-field input,
+.line-field select,
+.lab-note-line input {
+  width: 100%;
+  height: 26px;
+  border: 0;
+  border-bottom: 1px solid #dddddd;
+  border-radius: 0;
+  background: #fff;
+  outline: none;
+  padding: 0 6px;
+}
+
+.line-field select {
+  color: #444;
+}
+
+.macroscopy-fieldset {
+  min-height: 235px;
+}
+
+.microscopy-fieldset {
+  margin-top: 12px;
+  padding: 14px 12px 10px;
+}
+
+.microscopy-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  min-height: 37px;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  padding: 0 70px;
+}
+
+.microscopy-options label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+
+.microscopy-options input {
+  width: 19px;
+  height: 19px;
+}
+
+.culture-fieldset {
+  margin-top: 18px;
+  padding-bottom: 0;
+}
+
+.organism-table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 53px;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  align-items: center;
+  padding: 0 20px;
+  color: #686868;
+  font-size: 13px;
+}
+
+.organism-table strong:nth-child(2) {
+  text-align: center;
+}
+
+.lab-note-line {
+  grid-template-columns: 200px 1fr;
+  max-width: 650px;
+  margin: 12px 0 0 70px;
 }
 
 .workflow-banner,
@@ -907,6 +1150,9 @@ button {
 
   .topbar,
   .patient-panel,
+  .prep-patient-panel,
+  .prep-patient-title,
+  .prep-request-strip,
   .request-panel,
   .search-panel {
     display: grid;
@@ -965,6 +1211,28 @@ button {
     grid-template-columns: 1fr;
   }
 
+  .prep-patient-panel,
+  .prep-patient-title,
+  .prep-request-strip,
+  .two-col,
+  .three-col,
+  .microscopy-options {
+    grid-template-columns: 1fr;
+  }
+
+  .prep-mode-bar {
+    padding: 10px 12px;
+  }
+
+  .prep-request-strip {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .prep-request-strip div {
+    justify-content: start;
+  }
+
   .patient-grid,
   .specimen-header {
     grid-template-columns: repeat(2, 1fr);
@@ -1000,5 +1268,22 @@ button {
 
   .ward-field input {
     width: 100%;
+  }
+
+  .legacy-grid,
+  .microscopy-options {
+    gap: 14px;
+    padding: 12px;
+  }
+
+  .line-field,
+  .lab-note-line {
+    grid-template-columns: 1fr;
+    margin-left: 0;
+  }
+
+  .line-field span,
+  .lab-note-line span {
+    text-align: left;
   }
 }

@@ -16,7 +16,19 @@ type ResultState = {
   growth: string;
   incubation: string;
   temperature: string;
+  duration: string;
+  atmosphere: string;
+  plate: string;
+  lineOrganism: string;
+  labNote: string;
   appearance: string;
+  colour: string;
+  volumeSize: string;
+  consistency: string;
+  plateletCount: string;
+  parasitemiaLevel: string;
+  protein: string;
+  microscopy: string;
   casts: string;
   crystals: string;
   serology: string;
@@ -59,7 +71,19 @@ const initialResult: ResultState = {
   growth: 'Heavy',
   incubation: '24hrs',
   temperature: '37.0 °C',
+  duration: '',
+  atmosphere: '',
+  plate: '',
+  lineOrganism: '',
+  labNote: '',
   appearance: 'PALE YELLOW AND CLEAR',
+  colour: '',
+  volumeSize: '',
+  consistency: '',
+  plateletCount: '',
+  parasitemiaLevel: '',
+  protein: '',
+  microscopy: 'N/A',
   casts: 'HYALINE CASTS',
   crystals: 'CALCIUM OXALATE',
   serology: 'Widal agglutination: Negative',
@@ -69,14 +93,14 @@ const initialResult: ResultState = {
 };
 
 const patient = {
-  name: 'N/A',
-  patientNo: 'N/A',
-  age: '0',
+  name: 'Test139, Patient',
+  patientNo: 'PT139',
+  age: '37 yrs 5 mths 13 dys',
   category: 'N/A (N/A)',
-  gender: 'N/A',
+  gender: 'Female',
   organization: 'N/A',
-  maritalStatus: 'N/A',
-  visitId: 'N/A',
+  maritalStatus: 'Married',
+  visitId: 'VST31748',
   phone: 'N/A',
 };
 
@@ -129,6 +153,8 @@ const noteLabels = [
   'Other Information:',
   'New Lab Note:',
 ];
+
+const microscopyOptions = ['N/A', 'WET MOUNT', 'SMEAR', 'SFA', 'URINALYSIS'];
 
 function buildLabItems(view: View): NavItem[] {
   return [
@@ -548,6 +574,106 @@ function SelectField({
   );
 }
 
+function ResultPrepModeBar() {
+  return (
+    <div className="prep-mode-bar">
+      <div className="prep-mode-options">
+        <label>
+          <input defaultChecked name="prep-mode" type="radio" />
+          New
+        </label>
+        <label>
+          <input name="prep-mode" type="radio" />
+          Edit/Declined
+        </label>
+      </div>
+      <label className="show-filter">
+        <input type="checkbox" />
+        Show Filter
+      </label>
+    </div>
+  );
+}
+
+function PrepPatientPanel() {
+  return (
+    <section className="prep-patient-panel">
+      <div className="patient-avatar prep-avatar">
+        <Icon name="person" />
+      </div>
+      <div className="prep-patient-details">
+        <div className="prep-patient-title">
+          <h2>{patient.name}</h2>
+          <strong>@ GOPD CLINIC</strong>
+        </div>
+        <div className="patient-grid">
+          {patientColumns.map((column, columnIndex) => (
+            <div className="patient-column" key={columnIndex}>
+              {column.map(([label, value]) => (
+                <div className="patient-field" key={label}>
+                  <strong>{label}</strong>
+                  <span>{value}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PrepRequestStrip() {
+  return (
+    <section className="prep-request-strip">
+      <div>
+        <strong>Request No:</strong>
+        <span>IN141164</span>
+      </div>
+      <div>
+        <strong>Request Date:</strong>
+        <span>Jun 14, 2026 9:57:31 AM</span>
+      </div>
+      <div>
+        <strong>Requesting Physician:</strong>
+      </div>
+    </section>
+  );
+}
+
+function LineInput({
+  label,
+  value,
+  onChange,
+  required = false,
+  select = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+  select?: boolean;
+}) {
+  return (
+    <label className="line-field">
+      <span>
+        {required && <em>*</em>}
+        {label}
+      </span>
+      {select ? (
+        <select value={value} onChange={event => onChange(event.target.value)}>
+          <option value="" />
+          <option>Staphylococcus spp</option>
+          <option>Escherichia coli</option>
+          <option>Klebsiella spp</option>
+        </select>
+      ) : (
+        <input value={value} onChange={event => onChange(event.target.value)} />
+      )}
+    </label>
+  );
+}
+
 function ResultPreparationView({
   result,
   onChange,
@@ -557,79 +683,81 @@ function ResultPreparationView({
   onChange: (next: Partial<ResultState>) => void;
   onSubmit: () => void;
 }) {
-  const resultSentence = formatResult(result);
-
   return (
     <>
-      <div className="workflow-banner">
-        <strong>Result Preparation</strong>
-        <span>One preparation template covers serology, bacteriology, and parasitology results for this patient.</span>
-      </div>
-      <BasePatientContext status="Acknowledged" />
-      <section className="result-panel">
-        <div className="form-grid">
-          <label>
-            Lab Name
-            <input value={result.labName} onChange={event => onChange({ labName: event.target.value })} />
+      <ResultPrepModeBar />
+      <div className="prep-scroll-area">
+        <PrepPatientPanel />
+        <PrepRequestStrip />
+
+        <fieldset className="legacy-fieldset macroscopy-fieldset">
+          <legend>MACROSCOPY</legend>
+          <div className="legacy-grid two-col">
+            <LineInput label="Appearance:" value={result.appearance} onChange={appearance => onChange({ appearance })} />
+            <LineInput label="Colour:" value={result.colour} onChange={colour => onChange({ colour })} />
+            <LineInput label="Volumn/Size:" value={result.volumeSize} onChange={volumeSize => onChange({ volumeSize })} />
+            <LineInput label="Consistency:" value={result.consistency} onChange={consistency => onChange({ consistency })} />
+            <LineInput label="Platelet count:" value={result.plateletCount} onChange={plateletCount => onChange({ plateletCount })} />
+            <LineInput
+              label="Level of parasitemia:"
+              value={result.parasitemiaLevel}
+              onChange={parasitemiaLevel => onChange({ parasitemiaLevel })}
+            />
+            <LineInput label="Protein:" value={result.protein} onChange={protein => onChange({ protein })} />
+          </div>
+        </fieldset>
+
+        <fieldset className="legacy-fieldset microscopy-fieldset">
+          <legend>MICROSCOPY</legend>
+          <div className="microscopy-options">
+            {microscopyOptions.map(option => (
+              <label key={option}>
+                <input
+                  checked={result.microscopy === option}
+                  name="microscopy"
+                  onChange={() => onChange({ microscopy: option })}
+                  type="radio"
+                />
+                {option}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="legacy-fieldset culture-fieldset">
+          <legend>CULTURE</legend>
+          <div className="legacy-grid three-col">
+            <LineInput label="Temperature:" value={result.temperature} onChange={temperature => onChange({ temperature })} />
+            <LineInput label="Duration:" value={result.duration} onChange={duration => onChange({ duration })} />
+            <LineInput label="Atmosphere:" value={result.atmosphere} onChange={atmosphere => onChange({ atmosphere })} />
+            <LineInput label="Plate:" value={result.plate} onChange={plate => onChange({ plate })} />
+            <LineInput label="Incubation:" value={result.incubation} onChange={incubation => onChange({ incubation })} />
+            <LineInput label="Level of growth:" value={result.growth} onChange={growth => onChange({ growth })} />
+            <LineInput
+              label="Line Organism:"
+              required
+              select
+              value={result.lineOrganism}
+              onChange={lineOrganism => onChange({ lineOrganism, organism: lineOrganism || result.organism })}
+            />
+          </div>
+
+          <div className="organism-table">
+            <strong>ORGANISM</strong>
+            <strong>ANTIBIOTICS</strong>
+          </div>
+
+          <label className="lab-note-line">
+            <span>New Lab Note:</span>
+            <input value={result.labNote} onChange={event => onChange({ labNote: event.target.value })} />
           </label>
-          <label>
-            Organism
-            <input value={result.organism} onChange={event => onChange({ organism: event.target.value })} />
-          </label>
-          <SelectField
-            label="Level of Growth"
-            value={result.growth}
-            options={growthOptions}
-            onChange={growth => onChange({ growth })}
-          />
-          <SelectField
-            label="Incubation"
-            value={result.incubation}
-            options={incubationOptions}
-            onChange={incubation => onChange({ incubation })}
-          />
-          <label>
-            Temperature
-            <input value={result.temperature} onChange={event => onChange({ temperature: event.target.value })} />
-          </label>
-          <SelectField
-            label="Appearance"
-            value={result.appearance}
-            options={appearanceOptions}
-            onChange={appearance => onChange({ appearance })}
-          />
-          <SelectField
-            label="Casts"
-            value={result.casts}
-            options={castOptions}
-            onChange={casts => onChange({ casts })}
-          />
-          <SelectField
-            label="Crystals"
-            value={result.crystals}
-            options={crystalOptions}
-            onChange={crystals => onChange({ crystals })}
-          />
+        </fieldset>
+
+        <div className="submit-row prep-submit-row">
+          <button onClick={onSubmit} type="button">
+            SAVE
+          </button>
         </div>
-        <div className="combined-results">
-          <label>
-            Serology Result
-            <textarea value={result.serology} onChange={event => onChange({ serology: event.target.value })} />
-          </label>
-          <label>
-            Bacteriology / Parasitology Result
-            <textarea value={result.bacteriology} onChange={event => onChange({ bacteriology: event.target.value })} />
-          </label>
-        </div>
-        <div className="result-preview">
-          <strong>Generated culture statement</strong>
-          <p>{resultSentence}</p>
-        </div>
-      </section>
-      <div className="submit-row">
-        <button onClick={onSubmit} type="button">
-          SAVE RESULT PREPARATION
-        </button>
       </div>
     </>
   );
@@ -756,10 +884,6 @@ function WorkflowPrompt({
     <div className="modal-backdrop" role="presentation">
       <section className="workflow-modal" role="dialog" aria-modal="true" aria-label="Workflow prompt">
         <h2>{message}</h2>
-        <p>
-          Selecting Yes carries the same patient and test details into the next microbiology template.
-          Selecting No saves the entry and ends the current process.
-        </p>
         <div className="modal-actions">
           <button onClick={onYes} type="button">
             YES
