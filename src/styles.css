@@ -118,6 +118,7 @@ button {
   gap: 8px;
   font-size: 12px;
   font-weight: 600;
+  transition: background 0.16s ease, color 0.16s ease;
 }
 
 .nav-item span:first-child {
@@ -132,9 +133,26 @@ button {
   background: rgba(5, 87, 42, 0.25);
 }
 
+.nav-item-parent {
+  color: #fff;
+}
+
+.nav-item-open {
+  background: rgba(5, 87, 42, 0.18);
+}
+
 .nav-item-active {
   background: #0b5b2b;
   color: #fff;
+}
+
+.nav-section {
+  padding: 4px 0 8px;
+}
+
+.nav-children {
+  padding: 2px 0 6px;
+  background: rgba(0, 82, 37, 0.18);
 }
 
 .nav-level-0 {
@@ -149,9 +167,14 @@ button {
   padding: 0 12px 0 68px;
 }
 
+.nav-level-3 {
+  padding: 0 12px 0 80px;
+}
+
 .chevron {
   flex: 0 0 auto;
   font-size: 18px;
+  line-height: 1;
 }
 
 .module-link {
@@ -703,7 +726,7 @@ button {
   height: 36px;
   border: 0;
   background: #19a554;
-  color: #09652e;
+  color: #fff;
   padding: 0 10px;
   font-size: 14px;
   font-weight: 500;
@@ -1081,6 +1104,10 @@ button {
 
 .result-preview p {
   margin: 4px 0;
+}
+
+.result-value {
+  font-weight: 700;
 }
 
 .verification-panel {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 type View = 'collection' | 'acknowledgement' | 'preparation' | 'verification' | 'sheet';
 type PromptKind = 'afterAck' | 'afterPrep' | null;
@@ -202,39 +202,82 @@ function Icon({ name }: { name: string }) {
   return <span className={`icon icon-${name}`} aria-hidden="true" />;
 }
 
+function itemKey(item: NavItem, parentKey = '') {
+  return parentKey ? `${parentKey}/${item.label}` : item.label;
+}
+
+function collectActiveBranchKeys(items: NavItem[], parentKey = ''): string[] {
+  return items.flatMap(item => {
+    const key = itemKey(item, parentKey);
+    const childKeys = item.children ? collectActiveBranchKeys(item.children, key) : [];
+    const hasActiveChild = childKeys.length > 0;
+
+    if (item.children?.length && (item.active || hasActiveChild)) {
+      return [key, ...childKeys];
+    }
+
+    return childKeys;
+  });
+}
+
 function SidebarItem({
+  expandedKeys,
   item,
   level = 0,
   onNavigate,
+  onToggle,
+  parentKey = '',
 }: {
+  expandedKeys: Set<string>;
   item: NavItem;
   level?: number;
   onNavigate: (view: View) => void;
+  onToggle: (key: string) => void;
+  parentKey?: string;
 }) {
-  const isExpandable = item.children !== undefined;
-  const isOpen =
-    item.label === 'Medical Microbiology' ||
-    item.label === 'Serology/Molecular' ||
-    item.active;
+  const key = itemKey(item, parentKey);
+  const isExpandable = Boolean(item.children?.length);
+  const isOpen = isExpandable && expandedKeys.has(key);
+
+  const handleClick = () => {
+    if (isExpandable) {
+      onToggle(key);
+    }
+
+    if (item.view) {
+      onNavigate(item.view);
+    }
+  };
 
   return (
-    <div className="nav-branch">
+    <div className={['nav-branch', isOpen ? 'nav-branch-open' : ''].join(' ')}>
       <button
-        className={['nav-item', `nav-level-${level}`, item.active ? 'nav-item-active' : ''].join(' ')}
-        onClick={() => item.view && onNavigate(item.view)}
+        aria-current={item.view && item.active ? 'page' : undefined}
+        aria-expanded={isExpandable ? isOpen : undefined}
+        className={[
+          'nav-item',
+          `nav-level-${Math.min(level, 3)}`,
+          item.active ? 'nav-item-active' : '',
+          isOpen ? 'nav-item-open' : '',
+          isExpandable ? 'nav-item-parent' : '',
+        ].join(' ')}
+        onClick={handleClick}
         type="button"
       >
         <span>{item.label}</span>
         {isExpandable && <span className="chevron">{isOpen ? 'v' : '>'}</span>}
       </button>
       {isExpandable && isOpen && (
-        <div>
+        <div className="nav-children">
           {item.children?.map(child => (
             <SidebarItem
-              key={`${item.label}-${child.label}`}
+              expandedKeys={expandedKeys}
+              key={itemKey(child, key)}
               item={child}
               level={level + 1}
               onNavigate={onNavigate}
+              onToggle={onToggle}
+              parentKey={key}
             />
           ))}
         </div>
@@ -245,6 +288,27 @@ function SidebarItem({
 
 function Sidebar({ view, onNavigate }: { view: View; onNavigate: (view: View) => void }) {
   const labItems = useMemo(() => buildLabItems(view), [view]);
+  const activeBranchKeys = useMemo(() => collectActiveBranchKeys(labItems), [labItems]);
+  const [isLabOpen, setIsLabOpen] = useState(true);
+  const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set(activeBranchKeys));
+
+  useEffect(() => {
+    setExpandedKeys(current => new Set([...current, ...activeBranchKeys]));
+  }, [activeBranchKeys]);
+
+  const toggleBranch = (key: string) => {
+    setExpandedKeys(current => {
+      const next = new Set(current);
+
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+
+      return next;
+    });
+  };
 
   return (
     <aside className="sidebar">
@@ -259,17 +323,32 @@ function Sidebar({ view, onNavigate }: { view: View; onNavigate: (view: View) =>
       </div>
 
       <nav className="sidebar-scroll" aria-label="Laboratory navigation">
-        <button className="section-toggle" type="button">
+        <button
+          aria-expanded={isLabOpen}
+          className="section-toggle"
+          onClick={() => setIsLabOpen(isOpen => !isOpen)}
+          type="button"
+        >
           <span>
             <Icon name="lab" />
             Laboratory
           </span>
-          <span>v</span>
+          <span className="chevron">{isLabOpen ? 'v' : '>'}</span>
         </button>
 
-        {labItems.map(item => (
-          <SidebarItem key={item.label} item={item} onNavigate={onNavigate} />
-        ))}
+        {isLabOpen && (
+          <div className="nav-section">
+            {labItems.map(item => (
+              <SidebarItem
+                expandedKeys={expandedKeys}
+                key={item.label}
+                item={item}
+                onNavigate={onNavigate}
+                onToggle={toggleBranch}
+              />
+            ))}
+          </div>
+        )}
 
         <button className="module-link module-link-radiology" type="button">
           <span>
@@ -1037,12 +1116,12 @@ function VerificationView({
       <section className="verification-panel">
         <div className="result-preview verification-preview">
           <strong>Prepared result summary</strong>
-          <p>{formatResult(result)}</p>
-          <p>Appearance: {result.appearance}</p>
-          <p>Casts: {result.casts}</p>
-          <p>Crystals: {result.crystals}</p>
-          <p>Serology: {result.serology}</p>
-          <p>Bacteriology/Parasitology: {result.bacteriology}</p>
+          <p><span className="result-value">{formatResult(result)}</span></p>
+          <p>Appearance: <span className="result-value">{result.appearance}</span></p>
+          <p>Casts: <span className="result-value">{result.casts}</span></p>
+          <p>Crystals: <span className="result-value">{result.crystals}</span></p>
+          <p>Serology: <span className="result-value">{result.serology}</span></p>
+          <p>Bacteriology/Parasitology: <span className="result-value">{result.bacteriology}</span></p>
         </div>
         <div className="form-grid verification-grid">
           <label>
@@ -1092,27 +1171,27 @@ function ResultSheetView({ result }: { result: ResultState }) {
         </div>
         <div className="sheet-section">
           <h2>Culture Result</h2>
-          <p>{formatResult(result)}</p>
+          <p><span className="result-value">{formatResult(result)}</span></p>
         </div>
         <div className="sheet-columns">
           <div className="sheet-section">
             <h2>Microscopy</h2>
-            <p>Appearance: {result.appearance}</p>
-            <p>Casts: {result.casts}</p>
-            <p>Crystals: {result.crystals}</p>
+            <p>Appearance: <span className="result-value">{result.appearance}</span></p>
+            <p>Casts: <span className="result-value">{result.casts}</span></p>
+            <p>Crystals: <span className="result-value">{result.crystals}</span></p>
           </div>
           <div className="sheet-section">
             <h2>Serology</h2>
-            <p>{result.serology}</p>
+            <p><span className="result-value">{result.serology}</span></p>
           </div>
           <div className="sheet-section">
             <h2>Bacteriology / Parasitology</h2>
-            <p>{result.bacteriology}</p>
+            <p><span className="result-value">{result.bacteriology}</span></p>
           </div>
         </div>
         <div className="sheet-footer">
-          <span>Verified By: {result.verifiedBy}</span>
-          <span>{result.verificationComment}</span>
+          <span>Verified By: <span className="result-value">{result.verifiedBy}</span></span>
+          <span className="result-value">{result.verificationComment}</span>
         </div>
       </section>
     </>
